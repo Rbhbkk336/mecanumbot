@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<sdf version='1.10' xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="column" params="prefix x y height radius">
+    <model name="${prefix}_column">
+      <pose>${x} ${y} ${height/2} 0 0 0</pose>
+      <static>true</static>
+
+      <link name="column_link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>${radius}</radius>
+              <length>${height}</length>
+            </cylinder>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>${radius}</radius>
+              <length>${height}</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.4 0.4 0.4 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </xacro:macro>
+
+</sdf>

@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find mecanumbot_description)/urdf/inertia.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/materials.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/ros2_control.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/wheels.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/friction.urdf.xacro" />
+
+  <gazebo>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <visualize>false</visualize>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <topic>$(arg robot_namespace)/imu</topic>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="hokuyo_sensor">
+    <sensor type="gpu_lidar" name="front_laser">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>true</visualize>
+      <update_rate>20</update_rate>
+      <gz_frame_id>hokuyo_sensor</gz_frame_id>
+      <topic>$(arg robot_namespace)/scan</topic>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <min_angle>-2.356</min_angle>
+            <max_angle>2.356</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.1</min>
+          <max>20.0</max>
+        </range>
+      </ray>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="wide_camera_link">
+    <sensor name="wide_camera" type="camera">
+      <gz_frame_id>wide_camera_link</gz_frame_id>
+      <camera>
+        <horizontal_fov>2.0</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>100</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <topic>$(arg robot_namespace)/camera/wide/image</topic>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="simple_camera_link">
+    <sensor name="simple_camera" type="camera">
+      <gz_frame_id>simple_camera_link</gz_frame_id>
+      <camera>
+        <image>
+          <width>320</width>
+          <height>240</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>100</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <topic>$(arg robot_namespace)/camera/simple/image</topic>
+    </sensor>
+  </gazebo>
+
+</robot>

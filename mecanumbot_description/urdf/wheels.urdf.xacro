@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find mecanumbot_description)/urdf/inertia.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/materials.urdf.xacro" />
+
+  <!-- ================= WHEEL LINK ================= -->
+  <xacro:macro name="mecanum_wheel" params="name">
+    <link name="${name}">
+
+      <!-- инерция -->
+      <xacro:cylinder_inertial
+        radius="${wheel_radius}"
+        length="${wheel_height}"
+        mass="${wheel_mass}"
+        origin="0 0 0"
+        rpy="0 ${pi/2} 0" />
+
+      <!-- визуал -->
+      <visual>
+        <origin xyz="0 0 0" rpy="0 ${pi/2} 0" />
+        <geometry>
+          <cylinder length="${wheel_height}" radius="${wheel_radius}"/>
+        </geometry>
+        <xacro:material_gray />
+      </visual>
+
+      <!-- физика -->
+      <collision>
+        <origin xyz="0 0 0" rpy="0 ${pi/2} 0" />
+        <geometry>
+          <cylinder length="${wheel_height}" radius="${wheel_radius}"/>
+        </geometry>
+      </collision>
+
+    </link>
+  </xacro:macro>
+
+
+  <!-- ================= WHEEL JOINT ================= -->
+  <xacro:macro name="wheel_joint" params="name parent_link child_link x y z">
+    <joint name="${name}" type="continuous">
+
+      <!-- НИКАКИХ вращений -->
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0" />
+
+      <parent link="${parent_link}" />
+      <child link="${child_link}" />
+
+      <!-- правильная ось -->
+      <axis xyz="0 0 1" />
+
+    </joint>
+  </xacro:macro>
+
+</robot>
+

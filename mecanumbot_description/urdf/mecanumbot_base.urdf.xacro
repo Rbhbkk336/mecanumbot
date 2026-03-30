@@ -1,0 +1,180 @@
+<?xml version="1.0"?>
+<robot name="mecanumbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find mecanumbot_description)/urdf/mecanumbot.gazebo.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/inertia.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/materials.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/ros2_control.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/wheels.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/friction.urdf.xacro" />
+
+  <link name="base_footprint" />
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.175" rpy="0 0 0" />
+      <geometry>
+        <box size="0.75 0.55 0.25" />
+      </geometry>
+      <xacro:material_white />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.175" rpy="0 0 0" />
+      <geometry>
+        <box size="0.75 0.55 0.25" />
+      </geometry>
+    </collision>
+    <xacro:box_inertial_origin x="${b_height}" y="${b_width}" z="${b_depth}" mass="${b_mass}" origin="0 0 0.2" rpy="0 0 0"/>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0" />
+  </joint>
+
+  <link name="hokuyo_sensor">
+    <xacro:box_inertial x="${hokuyo_depth}" y="${hokuyo_depth}" z="${hokuyo_width}" mass="${hokuyo_mass}"/>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -${pi/2} ${pi/2}" />
+      <geometry>
+        <box size="${hokuyo_depth} ${hokuyo_depth} ${hokuyo_width}" />
+      </geometry>
+      <xacro:material_green />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 -${pi/2} ${pi/2}" />
+      <geometry>
+        <box size="${hokuyo_depth} ${hokuyo_depth} ${hokuyo_width}" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="hokuyo_joint" type="fixed">
+    <origin xyz="0.42 0 0.335" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="hokuyo_sensor" />
+  </joint>
+
+  <link name="wide_camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.09 0.14 0.07" />
+      </geometry>
+      <xacro:material_black />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.09 0.14 0.07" />
+      </geometry>
+    </collision>
+    <xacro:box_inertial x="0.07" y="0.14" z="0.09" mass="0.15"/>
+  </link>
+
+  <joint name="wide_camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="wide_camera_link"/>
+    <origin xyz="0.42 0 0.28" rpy="0 0 0"/>
+  </joint>
+
+  <link name="wide_camera_frame"/>
+  <joint name="wide_camera_frame_joint" type="fixed">
+    <parent link="wide_camera_link"/>
+    <child link="wide_camera_frame"/>
+    <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+  </joint>
+
+  <link name="simple_camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.05 0.05 0.05" />
+      </geometry>
+      <xacro:material_black />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.05 0.05 0.05" />
+      </geometry>
+    </collision>
+    <xacro:box_inertial x="0.05" y="0.05" z="0.05" mass="0.05"/>
+  </link>
+
+  <joint name="simple_camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="simple_camera_link"/>
+    <origin xyz="0.42 0 0.15" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_frame_link"/>
+  <joint name="camera_frame_joint" type="fixed">
+    <parent link="simple_camera_link"/>
+    <child link="camera_frame_link"/>
+    <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+  </joint>
+
+  <link name="imu_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.005" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.015 0.015 0.015" />
+      </geometry>
+      <xacro:material_yellow />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.015 0.015 0.015" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="-0.22 0 0.38" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="imu_link" />
+  </joint>
+  
+  <xacro:mecanum_wheel name="front_left_wheel" />
+  <xacro:wheel_joint name="front_left_wheel_joint"
+    parent_link="base_link"
+    child_link="front_left_wheel"
+    x="0.26" y="0.33" z="0.13" />
+
+  <xacro:mecanum_wheel name="front_right_wheel" />
+  <xacro:wheel_joint name="front_right_wheel_joint"
+    parent_link="base_link"
+    child_link="front_right_wheel"
+    x="0.26" y="-0.33" z="0.13" />
+
+  <xacro:mecanum_wheel name="back_left_wheel" />
+  <xacro:wheel_joint name="back_left_wheel_joint"
+    parent_link="base_link"
+    child_link="back_left_wheel"
+    x="-0.26" y="0.33" z="0.13" />
+
+  <xacro:mecanum_wheel name="back_right_wheel" />
+  <xacro:wheel_joint name="back_right_wheel_joint"
+    parent_link="base_link"
+    child_link="back_right_wheel"
+    x="-0.26" y="-0.33" z="0.13" />
+
+
+  <xacro:wheel_friction link="front_left_wheel"  fdir1="1"/>
+  <xacro:wheel_friction link="front_right_wheel" fdir1="1"/>
+  <xacro:wheel_friction link="back_left_wheel"   fdir1="-1"/>
+  <xacro:wheel_friction link="back_right_wheel"  fdir1="-1"/>
+
+
+  <xacro:ros2_control />
+
+</robot>
+

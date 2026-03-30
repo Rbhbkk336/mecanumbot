@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="material" params="name r g b">
+    <material name="${name}">
+      <color rgba="${r} ${g} ${b} 1" />
+    </material>
+  </xacro:macro>
+  
+  <xacro:macro name="material_white"><xacro:material name="material_white" r="0.8431" g="0.8431" b="0.8431" /></xacro:macro>
+  <xacro:macro name="material_black"><xacro:material name="material_black" r="0.15" g="0.15" b="0.15" /></xacro:macro>
+  <xacro:macro name="material_gray"><xacro:material name="material_gray" r="0.4" g="0.4" b="0.4" /></xacro:macro>
+  <xacro:macro name="material_purple"><xacro:material name="material_purple" r="0.396" g="0.227" b="0.317" /></xacro:macro>
+  <xacro:macro name="material_yellow"><xacro:material name="material_yellow" r="0.925" g="0.914" b="0.172" /></xacro:macro>
+  <xacro:macro name="material_green"><xacro:material name="material_green" r="0.063" g="0.859" b="0.063" /></xacro:macro>
+</robot>

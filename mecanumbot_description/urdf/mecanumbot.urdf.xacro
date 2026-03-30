@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<robot name="mecanumbot"
+  xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="robot_namespace" default="mecanumbot" />
+
+  <xacro:include filename="$(find mecanumbot_description)/urdf/mecanumbot_base.urdf.xacro"/>
+  <xacro:include filename="$(find arm_description)/urdf/arm.urdf.xacro" />
+  <xacro:include filename="$(find mecanumbot_description)/urdf/ros2_control.urdf.xacro"/>
+
+  <joint name="arm_joint" type="fixed">
+    <origin xyz="0 0 0.3" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="arm_base_link" />
+  </joint>
+
+  <xacro:gazebo_ros2_control_plugin ns="$(arg robot_namespace)" />
+
+</robot>
